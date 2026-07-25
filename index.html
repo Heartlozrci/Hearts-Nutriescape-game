@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Heart's Nutri Escape Game</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap');
+    
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Fredoka', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      background: #050d08;
+      background-image: radial-gradient(circle at 50% 50%, #113020 0%, #050d08 100%);
+      color: #e8f5e9;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      overflow: hidden;
+    }
+    .app {
+      max-width: 800px;
+      width: 100%;
+      background: rgba(10, 25, 16, 0.85);
+      border-radius: 30px;
+      padding: 20px;
+      border: 2px solid #2a6b47;
+      box-shadow: 0 10px 40px rgba(82, 183, 136, 0.2), inset 0 0 20px rgba(0,0,0,0.5);
+      backdrop-filter: blur(10px);
+    }
+    .screen { display: none; animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+    #home { display: block; }
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.9) translateY(20px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    h1 { font-size: 2.2rem; font-weight: 700; color: #74c69d; margin: 8px 0; text-shadow: 0 2px 10px rgba(116, 198, 157, 0.4); }
+    h2 { font-weight: 600; color: #95d5b2; font-size: 1.2rem; margin: 10px 0 6px; }
+    .subtitle { color: #52b788; font-size: 0.85rem; font-weight: 700; letter-spacing: 4px; text-transform: uppercase; }
+    p { color: #b6cdbc; line-height: 1.6; font-size: 1rem; }
+    .card { text-align: center; padding: 10px 0; }
+    
+    .info-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 10px 0 15px; }
+    .chip {
+      background: linear-gradient(135deg, #102719, #1a3e28);
+      border: 1px solid #2d6a4f;
+      padding: 6px 14px;
+      border-radius: 30px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      color: #d8f3dc;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    }
+    
+    /* Guide Box Styles */
+    .guide-box {
+      background: rgba(20, 53, 34, 0.8);
+      border-left: 5px solid #52b788;
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin: 10px 0;
+      text-align: left;
+    }
+    .guide-box h3 {
+      color: #ffd166;
+      font-size: 1.1rem;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .guide-box ul {
+      list-style-type: none;
+      padding-left: 0;
+    }
+    .guide-box li {
+      color: #d8f3dc;
+      font-size: 0.95rem;
+      margin-bottom: 6px;
+      line-height: 1.4;
+    }
+    .guide-box li:last-child { margin-bottom: 0; }
+
+    .leader-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      background: rgba(16, 39, 25, 0.9);
+      border-radius: 12px;
+      border: 1px solid #2d6a4f;
+      margin-bottom: 8px;
+    }
+    input {
+      width: 85%; max-width: 300px; padding: 12px 20px; border-radius: 50px;
+      border: 2px solid #2d6a4f; background: #0b1d13; color: white; font-size: 1rem;
+      font-family: inherit; outline: none; transition: 0.3s; margin: 12px 0 4px;
+      text-align: center;
+    }
+    input:focus { border-color: #74c69d; box-shadow: 0 0 15px rgba(116, 198, 157, 0.3); }
+    
+    input.error {
+      border-color: #ef476f !important;
+      box-shadow: 0 0 15px rgba(239, 71, 111, 0.6) !important;
+      animation: shake 0.3s ease-in-out;
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      75% { transform: translateX(8px); }
+    }
+    
+    .name-warning {
+      color: #ef476f;
+      font-size: 0.85rem;
+      font-weight: 600;
+      height: 18px;
+      margin-bottom: 8px;
+    }
+
+    .btn-group { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 10px; }
+    .btn {
+      border: none; border-radius: 50px; padding: 12px 20px; font-weight: 700;
+      font-size: 0.9rem; cursor: pointer; transition: all 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
+      margin: 4px; font-family: inherit; text-transform: uppercase; letter-spacing: 1px;
+    }
+    .btn:active { transform: scale(0.95); }
+    .btn-primary { background: linear-gradient(135deg, #52b788, #40916c); color: #06110a; box-shadow: 0 6px 20px rgba(82, 183, 136, 0.4); }
+    .btn-primary:hover { background: linear-gradient(135deg, #74c69d, #52b788); transform: translateY(-2px); box-shadow: 0 8px 25px rgba(82, 183, 136, 0.6); }
+    .btn-secondary { background: #1b4332; border: 2px solid #2d6a4f; color: #d8f3dc; }
+    .btn-secondary:hover { background: #2d6a4f; transform: translateY(-2px); }
+    
+    #gameCanvas {
+      display: block; width: 100%; max-width: 700px; height: auto; aspect-ratio: 700/500;
+      margin: 10px auto; background: #08120c; border: 4px solid #1b4332;
+      border-radius: 20px; box-shadow: 0 15px 50px rgba(0,0,0,0.5), inset 0 0 30px rgba(82, 183, 136, 0.05);
+      touch-action: none;
+    }
+    
+    .dpad { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 15px auto; user-select: none; }
+    .dpad-row { display: flex; gap: 8px; }
+    .dpad-btn {
+      width: 65px; height: 55px; border-radius: 16px; background: #143522;
+      border: 2px solid #2d6a4f; border-bottom-width: 6px; color: #d8f3dc;
+      font-size: 1.6rem; display: flex; align-items: center; justify-content: center;
+      touch-action: manipulation; transition: 0.1s; cursor: pointer;
+    }
+    .dpad-btn:active { transform: translateY(4px); border-bottom-width: 2px; background: #2d6a4f; }
+    
+    .message-bar { font-weight: 600; color: #95d5b2; margin: 8px 0; font-size: 1.1rem; height: 24px; }
+    .big-emoji { font-size: 3.8rem; margin-bottom: -10px; filter: drop-shadow(0 10px 10px rgba(0,0,0,0.5)); animation: float 3s ease-in-out infinite; }
+    
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+  </style>
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- HOME SCREEN -->
+  <div id="home" class="screen">
+    <div class="card">
+      <div class="big-emoji">🥦🏃</div>
+      <h1>HEART'S NUTRI ESCAPE GAME</h1>
+      <p class="subtitle">RUN • COLLECT • ESCAPE</p>
+   
+      <input id="playerName" placeholder="Enter your name" oninput="clearWarning()">
+      <div id="nameWarning" class="name-warning"></div>
+
+      <div class="btn-group">
+        <button class="btn btn-primary" onclick="startGame()">▶ Play Now</button>
+        <button class="btn btn-secondary" onclick="showScreen('guide')"> Guide & Rules</button>
+        <button class="btn btn-secondary" onclick="showLeaderboard()">🏆 Leaderboard</button>
+        <button class="btn btn-secondary" onclick="showScreen('credits')"> Credits</button>
+      </div>
+    </div>
+  </div>
+
+ 
+  <div id="guide" class="screen">
+    <div class="card">
+      <h1>GAME GUIDE & RULES</h1>
+      
+ 
+      <div class="guide-box">
+        <h3> GAME OBJECTIVES</h3>
+        <ul>
+          <li>• <b>Primary Goal:</b> Collect all required healthy food items in each level to advance.</li>
+          <li>• <b>Survival:</b> Evade dangerous junk food patrolling the maze.</li>
+          <li>• <b>High Score:</b> Earn points for every item collected and level cleared to climb the leaderboard!</li>
+        </ul>
+      </div>
+
+  
+      <div class="guide-box" style="border-left-color: #ffd166;">
+        <h3> HOW TO PLAY</h3>
+        <ul>
+          <li>• <b>Movement:</b> Use Keyboard Arrow Keys, WASD, or the On-Screen DPAD buttons.</li>
+          <li>• <b>Health:</b> You start with 3 Lives per run. Touching junk food costs 1 life.</li>
+          <li>• <b>Continues:</b> If you run out of lives, you have 3 Continues  to retry the current level without losing your overall progress!</li>
+        </ul>
+      </div>
+
+      <button class="btn btn-secondary" onclick="showScreen('home')">← Back to Menu</button>
+    </div>
+  </div>
+
+  
+  <div id="leaderboard" class="screen">
+    <div class="card">
+      <h1>🏆 TOP HIGH SCORES</h1>
+      <div id="leaderboardList" style="margin: 15px 0;"></div>
+      <button class="btn btn-secondary" onclick="showScreen('home')">← Back to Menu</button>
+    </div>
+  </div>
+
+  <!-- CREDITS SCREEN -->
+  <div id="credits" class="screen">
+    <div class="card">
+      <div class="big-emoji">🌟</div>
+      <h1>CREDITS</h1>
+      <div class="guide-box" style="text-align: center; margin: 15px 0; border-left-color: #74c69d;">
+        <h2>Heart's Nutri Escape Game</h2>
+        <p style="margin-top: 8px;">Developed by: <b>Shiecainah Heart P. Albarracin</b></p>
+        <p style="font-size: 0.9rem; color: #95d5b2; margin-top: 8px;">
+          Thank you for playing this game, I really appreciate it! <br> -Heart
+        </p>
+      </div>
+      <button class="btn btn-secondary" onclick="showScreen('home')">← Back to Menu</button>
+    </div>
+  </div>
+
+  <!-- GAMEPLAY SCREEN -->
+  <div id="game" class="screen">
+    <div class="card">
+      <div class="info-grid">
+        <span class="chip">LVL <span id="level">1</span></span>
+        <span class="chip">⭐ <span id="score">0</span></span>
+        <span class="chip">❤️ <span id="lives">3</span></span>
+        <span class="chip">🔁 <span id="continues">3</span> LEFT</span>
+      </div>
+      <div class="guide-box" style="margin: 5px 0; padding: 8px 14px;"><span id="mission">Collect vegetables!</span> (<span id="foodCount">0</span> left)</div>
+
+      <canvas id="gameCanvas" width="700" height="500"></canvas>
+      <div class="message-bar" id="gameMessage">Ready? Go!</div>
+
+      <div class="dpad">
+        <div class="dpad-row"><button class="dpad-btn" onpointerdown="setNextMove(0,-1)">⬆</button></div>
+        <div class="dpad-row">
+          <button class="dpad-btn" onpointerdown="setNextMove(-1,0)">⬅</button>
+          <button class="dpad-btn" onpointerdown="setNextMove(0,1)">⬇</button>
+          <button class="dpad-btn" onpointerdown="setNextMove(1,0)">➡</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+ 
+  <div id="gameOver" class="screen">
+    <div class="card">
+      <div class="big-emoji" id="endEmoji">💔🥀</div>
+      <h1 id="endTitle">GAME OVER</h1>
+      <p id="endDesc" style="margin: 12px 0; padding: 0 10px; font-weight: 600; color: #d8f3dc;"></p>
+      <h2>FINAL SCORE</h2>
+      <h1 style="font-size:3.5rem; color: #fff;" id="finalScore">0</h1>
+      
+      <div class="btn-group">
+        <button id="continueBtn" class="btn btn-primary" onclick="continueGame()"> REPLAY LEVEL <span id="contLvl">1</span> (<span id="contLeft">3</span> LEFT)</button>
+        <button class="btn btn-secondary" onclick="startGame()"> RESTART (LVL 1)</button>
+        <button class="btn btn-secondary" onclick="showLeaderboard()">🏆 Leaderboard</button>
+        <button class="btn btn-secondary" onclick="showScreen('home')"> Menu</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+  const TILE = 50;
+  const ROWS = 10, COLS = 14;
+
+  const MAPS = [
+    [
+      "##############",
+      "#............#",
+      "#.####.#####.#",
+      "#.#........#.#",
+      "#.#.##..##.#.#",
+      "#.#.##..##.#.#",
+      "#.#........#.#",
+      "#.####.#####.#",
+      "#............#",
+      "##############"
+    ],
+    [
+      "##############",
+      "#......#.....#",
+      "#.####.#.###.#",
+      "#............#",
+      "###.####.###.#",
+      "#............#",
+      "#.######.###.#",
+      "#.#..........#",
+      "#...########.#",
+      "##############"
+    ],
+    [
+      "##############",
+      "#............#",
+      "#.##.####.##.#",
+      "#..#.#..#.#..#",
+      "##.#.#..#.#.##",
+      "#............#",
+      "#.########.###",
+      "#............#",
+      "#.##########.#",
+      "##############"
+    ]
+  ];
+
+  let currentMaze = [];
+  let score = 0, lives = 3, level = 1, continues = 3, gameRunning = false, animId = null;
+  let nextDirX = 0, nextDirY = 0;
+
+  const player = { col: 1, row: 1, x: 0, y: 0, speed: 4, dirX: 0, dirY: 0 };
+  let foods = [], enemies = [], particles = [], floatingTexts = [], trails = [];
+
+  const LEVELS = [
+    { mission: 'Collect 5 vegetables!', type: 'vegetable', count: 5, enemies: 1, speed: 1.2, map: 0 },
+    { mission: 'Collect 6 fruits!', type: 'fruit', count: 6, enemies: 2, speed: 1.4, map: 1 },
+    { mission: 'Collect 8 proteins!', type: 'protein', count: 8, enemies: 2, speed: 1.6, map: 2 },
+    { mission: 'Collect 10 drinks!', type: 'drink', count: 10, enemies: 3, speed: 1.8, map: 0 },
+    { mission: 'Collect EVERYTHING!', type: 'all', count: 12, enemies: 3, speed: 2.0, map: 1 }
+  ];
+
+  const FOOD_DICT = {
+    vegetable: ['🥦', '🥕', '🍅'], fruit: ['🍎', '🍌', '🍇'],
+    protein: ['🍗', '🥚', '🐟'], drink: ['💧', '🥛']
+  };
+  const JUNK = ['🍔', '🍟', '🍕', '🍩', '🌭'];
+
+  function isOpen(row, col) {
+    if (row < 0 || row >= ROWS || col < 0 || col >= COLS) return false;
+    return currentMaze[row][col] !== '#';
+  }
+  function toPos(c, r) { return { x: c * TILE + TILE/2, y: r * TILE + TILE/2 }; }
+  
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.style.display = 'none');
+    document.getElementById(id).style.display = 'block';
+  }
+
+  function clearWarning() {
+    const input = document.getElementById('playerName');
+    const warning = document.getElementById('nameWarning');
+    input.classList.remove('error');
+    warning.textContent = '';
+  }
+
+  function saveScore(name, pts) {
+    let scores = JSON.parse(localStorage.getItem('nutri_scores') || '[]');
+    scores.push({ name: name.trim() || 'NutriHero', score: pts });
+    scores.sort((a, b) => b.score - a.score);
+    scores = scores.slice(0, 5);
+    localStorage.setItem('nutri_scores', JSON.stringify(scores));
+  }
+
+  function showLeaderboard() {
+    let scores = JSON.parse(localStorage.getItem('nutri_scores') || '[]');
+    let listEl = document.getElementById('leaderboardList');
+    if (scores.length === 0) {
+      listEl.innerHTML = '<p style="color:#95d5b2;">No high scores yet! Play a game first!</p>';
+    } else {
+      listEl.innerHTML = scores.map((s, i) => `
+        <div class="leader-row">
+          <span><b>#${i+1} ${s.name}</b></span>
+          <span style="color:#ffd166; font-weight:700;">⭐ ${s.score} PTS</span>
+        </div>
+      `).join('');
+    }
+    showScreen('leaderboard');
+  }
+
+  function spawnParticles(x, y, emoji) {
+    for(let i=0; i<8; i++) {
+      particles.push({
+        x, y, vx: (Math.random()-0.5)*10, vy: (Math.random()-0.5)*10,
+        life: 1, emoji, size: Math.random()*10 + 10
+      });
+    }
+  }
+  function spawnText(x, y, text) {
+    floatingTexts.push({ x, y, life: 1, text });
+  }
+
+  function startGame() {
+    const nameInput = document.getElementById('playerName');
+    const warning = document.getElementById('nameWarning');
+
+    if (!nameInput.value.trim()) {
+      nameInput.classList.add('error');
+      nameInput.focus();
+      warning.textContent = '⚠️❗ Enter your name ngani';
+      return;
+    }
+
+    score = 0; lives = 3; level = 1; continues = 3;
+    showScreen('game');
+    loadLevel();
+  }
+
+  function continueGame() {
+    if (continues <= 0) return;
+    continues--;
+    lives = 3;
+    showScreen('game');
+    loadLevel();
+  }
+
+  function spawnEnemies(lvl) {
+    enemies = [];
+    for(let i=0; i<lvl.enemies; i++) {
+      let c, r;
+      do { c = Math.floor(Math.random()*COLS); r = Math.floor(Math.random()*ROWS); }
+      while(currentMaze[r][c] === '#' || (Math.abs(c-player.col)<4 && Math.abs(r-player.row)<4));
+      const ep = toPos(c, r);
+      enemies.push({ col: c, row: r, x: ep.x, y: ep.y, speed: lvl.speed, emoji: JUNK[i % JUNK.length], path: [] });
+    }
+  }
+
+  function loadLevel() {
+    if (animId) cancelAnimationFrame(animId);
+    particles = []; floatingTexts = []; trails = [];
+    nextDirX = 0; nextDirY = 0;
+    player.dirX = 0; player.dirY = 0;
+    
+    const lvl = LEVELS[level - 1];
+    currentMaze = MAPS[lvl.map];
+    
+    document.getElementById('level').textContent = level;
+    document.getElementById('score').textContent = score;
+    document.getElementById('lives').textContent = lives;
+    document.getElementById('continues').textContent = continues;
+    document.getElementById('mission').textContent = lvl.mission;
+
+    player.col = 1; player.row = 1;
+    const p = toPos(player.col, player.row);
+    player.x = p.x; player.y = p.y;
+
+    foods = [];
+    let pool = lvl.type === 'all' ? Object.values(FOOD_DICT).flat() : FOOD_DICT[lvl.type];
+    for(let i=0; i<lvl.count; i++) {
+      let c, r;
+      do { c = Math.floor(Math.random()*COLS); r = Math.floor(Math.random()*ROWS); }
+      while(currentMaze[r][c] === '#' || (c===1 && r===1) || foods.some(f => f.col===c && f.row===r));
+      const fp = toPos(c, r);
+      foods.push({ col: c, row: r, x: fp.x, y: fp.y, emoji: pool[Math.floor(Math.random()*pool.length)], offset: Math.random()*100 });
+    }
+    document.getElementById('foodCount').textContent = foods.length;
+
+    spawnEnemies(lvl);
+
+    gameRunning = true;
+    gameMessage('GO!', '#52b788');
+    gameLoop();
+  }
+
+  function setNextMove(dx, dy) { nextDirX = dx; nextDirY = dy; }
+  document.addEventListener('keydown', (e) => {
+    if (!gameRunning) return;
+    if (['ArrowUp','w','W'].includes(e.key)) { e.preventDefault(); setNextMove(0,-1); }
+    if (['ArrowDown','s','S'].includes(e.key)) { e.preventDefault(); setNextMove(0,1); }
+    if (['ArrowLeft','a','A'].includes(e.key)) { e.preventDefault(); setNextMove(-1,0); }
+    if (['ArrowRight','d','D'].includes(e.key)) { e.preventDefault(); setNextMove(1,0); }
+  });
+
+  function getPathBFS(startC, startR, targetC, targetR) {
+    let queue = [{c: startC, r: startR, path: []}];
+    let visited = new Set([`${startC},${startR}`]);
+    let dirs = [[0,-1], [0,1], [-1,0], [1,0]];
+    
+    while(queue.length > 0) {
+      let curr = queue.shift();
+      if (curr.c === targetC && curr.r === targetR) return curr.path;
+      if (curr.path.length > 20) continue; 
+      
+      for(let [dx, dy] of dirs) {
+        let nc = curr.c + dx, nr = curr.r + dy;
+        if(isOpen(nr, nc) && !visited.has(`${nc},${nr}`)) {
+          visited.add(`${nc},${nr}`);
+          queue.push({c: nc, r: nr, path: [...curr.path, {dx, dy}]});
+        }
+      }
+    }
+    return [];
+  }
+
+  function gameMessage(msg, color) {
+    const el = document.getElementById('gameMessage');
+    el.textContent = msg;
+    el.style.color = color;
+  }
+
+  function update() {
+    const target = toPos(player.col, player.row);
+    const dist = Math.hypot(target.x - player.x, target.y - player.y);
+
+    if (dist < player.speed) {
+      player.x = target.x; player.y = target.y;
+      
+      if ((nextDirX !== 0 || nextDirY !== 0) && isOpen(player.row + nextDirY, player.col + nextDirX)) {
+        player.dirX = nextDirX; player.dirY = nextDirY;
+      } else if (!isOpen(player.row + player.dirY, player.col + player.dirX)) {
+        player.dirX = 0; player.dirY = 0;
+      }
+      
+      player.col += player.dirX;
+      player.row += player.dirY;
+    } else {
+      player.x += player.dirX * player.speed;
+      player.y += player.dirY * player.speed;
+    }
+
+    if(player.dirX !== 0 || player.dirY !== 0) {
+      if(Math.random() > 0.6) trails.push({x: player.x, y: player.y, life: 1});
+    }
+
+    for(let e of enemies) {
+      const eTarget = toPos(e.col, e.row);
+      const eDist = Math.hypot(eTarget.x - e.x, eTarget.y - e.y);
+      
+      if (eDist < e.speed) {
+        e.x = eTarget.x; e.y = eTarget.y;
+        let path = getPathBFS(e.col, e.row, player.col, player.row);
+        if (path.length > 0) {
+          e.col += path[0].dx; e.row += path[0].dy;
+        } else {
+          let dirs = [[0,1],[0,-1],[1,0],[-1,0]].filter(d => isOpen(e.row+d[1], e.col+d[0]));
+          if(dirs.length > 0) {
+            let rnd = dirs[Math.floor(Math.random()*dirs.length)];
+            e.col += rnd[0]; e.row += rnd[1];
+          }
+        }
+      } else {
+        const dx = eTarget.x - e.x, dy = eTarget.y - e.y;
+        e.x += (dx/eDist) * e.speed;
+        e.y += (dy/eDist) * e.speed;
+      }
+
+      if (Math.hypot(player.x - e.x, player.y - e.y) < TILE*0.6) {
+        loseLife(); return;
+      }
+    }
+
+    for(let i = foods.length-1; i >= 0; i--) {
+      if (Math.hypot(player.x - foods[i].x, player.y - foods[i].y) < TILE*0.5) {
+        score += 10;
+        document.getElementById('score').textContent = score;
+        spawnParticles(foods[i].x, foods[i].y, foods[i].emoji);
+        spawnText(foods[i].x, foods[i].y, "+10");
+        foods.splice(i, 1);
+        document.getElementById('foodCount').textContent = foods.length;
+        if(foods.length === 0) { completeLevel(); return; }
+      }
+    }
+
+    particles.forEach(p => { p.x += p.vx; p.y += p.vy; p.life -= 0.05; });
+    particles = particles.filter(p => p.life > 0);
+    floatingTexts.forEach(ft => { ft.y -= 1; ft.life -= 0.02; });
+    floatingTexts = floatingTexts.filter(ft => ft.life > 0);
+    trails.forEach(t => { t.life -= 0.08; });
+    trails = trails.filter(t => t.life > 0);
+  }
+
+  function loseLife() {
+    gameRunning = false; lives--;
+    document.getElementById('lives').textContent = lives;
+    spawnParticles(player.x, player.y, '💥');
+    
+    if (lives <= 0) {
+      setTimeout(() => endGame(false), 1000);
+    } else {
+      gameMessage('Ouch! Try again!', '#ef476f');
+      setTimeout(() => {
+        player.col = 1; player.row = 1;
+        const p = toPos(1, 1);
+        player.x = p.x; player.y = p.y;
+        nextDirX = 0; nextDirY = 0; player.dirX = 0; player.dirY = 0;
+
+        const lvl = LEVELS[level - 1];
+        spawnEnemies(lvl);
+
+        gameMessage('GO!', '#52b788');
+        gameRunning = true;
+      }, 1000);
+    }
+  }
+
+  function completeLevel() {
+    gameRunning = false; score += 50;
+    document.getElementById('score').textContent = score;
+    spawnText(player.x, player.y, "LEVEL UP! +50");
+    gameMessage('🎉 LEVEL CLEARED!', '#ffd166');
+    
+    setTimeout(() => {
+      level++;
+      if(level > LEVELS.length) endGame(true);
+      else loadLevel();
+    }, 1500);
+  }
+
+  function endGame(won) {
+    gameRunning = false;
+    const name = document.getElementById('playerName').value || 'NutriHero';
+    saveScore(name, score);
+
+    document.getElementById('finalScore').textContent = score;
+    document.getElementById('endTitle').textContent = won ? "YOU WIN!" : "GAME OVER";
+    document.getElementById('endTitle').style.color = won ? "#ffd166" : "#ef476f";
+    
+    document.getElementById('endDesc').textContent = won 
+      ? "Thank you for playing the game that I created, I really appreciate it, from Heart" 
+      : "The junk food caught you!";
+      
+    document.getElementById('endEmoji').textContent = won ? "🏆" : "💔";
+
+    const contBtn = document.getElementById('continueBtn');
+    if (!won && continues > 0) {
+      contBtn.style.display = 'inline-block';
+      document.getElementById('contLvl').textContent = level;
+      document.getElementById('contLeft').textContent = continues;
+    } else {
+      contBtn.style.display = 'none';
+    }
+
+    showScreen('gameOver');
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        if (currentMaze[r][c] === '#') {
+          ctx.fillStyle = '#113020';
+          ctx.beginPath(); ctx.roundRect(c*TILE + 2, r*TILE + 2, TILE-4, TILE-4, 8); ctx.fill();
+          ctx.strokeStyle = '#2d6a4f'; ctx.lineWidth = 2; ctx.stroke();
+        }
+      }
+    }
+
+    trails.forEach(t => {
+      ctx.fillStyle = `rgba(116, 198, 157, ${t.life * 0.5})`;
+      ctx.beginPath(); ctx.arc(t.x, t.y, 8, 0, Math.PI*2); ctx.fill();
+    });
+
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    
+    let time = Date.now() / 150;
+    for (let f of foods) {
+      let scale = 1 + Math.sin(time + f.offset) * 0.1;
+      ctx.save(); ctx.translate(f.x, f.y); ctx.scale(scale, scale);
+      ctx.font = '28px Arial'; ctx.fillText(f.emoji, 0, 0);
+      ctx.restore();
+    }
+    
+    for (let e of enemies) {
+      ctx.save(); ctx.translate(e.x, e.y + Math.sin(time * 2)*3);
+      ctx.font = '32px Arial'; ctx.fillText(e.emoji, 0, 0);
+      ctx.restore();
+    }
+    
+    ctx.save(); ctx.translate(player.x, player.y);
+    if(player.dirX > 0) ctx.rotate(0.2);
+    if(player.dirX < 0) ctx.rotate(-0.2);
+    ctx.font = '34px Arial'; ctx.fillText('🏃', 0, 0);
+    ctx.restore();
+
+    particles.forEach(p => {
+      ctx.globalAlpha = p.life;
+      ctx.font = `${p.size}px Arial`; ctx.fillText(p.emoji, p.x, p.y);
+    });
+    ctx.globalAlpha = 1;
+
+    floatingTexts.forEach(ft => {
+      ctx.fillStyle = `rgba(255, 209, 102, ${ft.life})`;
+      ctx.font = 'bold 20px Fredoka'; ctx.fillText(ft.text, ft.x, ft.y);
+    });
+  }
+
+  function gameLoop() {
+    if (gameRunning) { update(); draw(); }
+    animId = requestAnimationFrame(gameLoop);
+  }
+</script>
+</body>
+</html>
